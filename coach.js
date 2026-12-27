@@ -2,7 +2,7 @@
 /* الإصدار الثاني: مدرب سلوكي محلي + اتصال AI اختياري بمفتاح المستخدم */
 (()=>{
 "use strict";
-const $=s=>document.querySelector(s), $=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s); const $$=s=>[...document.querySelectorAll(s)];
 const CHAT_KEY="akher-segara-coach-chat-v2";
 const KEY_SLOT="akher-segara-gemini-key-session";
 const MODEL_SLOT="akher-segara-gemini-model-session";
