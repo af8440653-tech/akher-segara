@@ -5,7 +5,7 @@
 const $=s=>document.querySelector(s); const $$=s=>[...document.querySelectorAll(s)];
 const CHAT_KEY="akher-segara-coach-chat-v2";
 const KEY_SLOT="akher-segara-gemini-key-session";
-const MODEL_SLOT="akher-segara-gemini-model-session";
+const MODEL="gemini-3.8-flash";
 const SYSTEM_RULES=`أنت مدرب تعافٍ سلوكي داعم باللغة العربية المصرية الواضحة. لست طبيبًا أو معالجًا مرخصًا ولا تشخّص اضطرابات ولا تصف أدوية أو جرعات. استخدم مبادئ العلاج المعرفي السلوكي والتحفيز وإدارة الرغبة ومنع الانتكاس بشكل تثقيفي. كن دافئًا، غير حُكمي، عمليًا، واسأل سؤالًا واحدًا فقط في كل مرة. لا تعد بمنع الانتكاسة نهائيًا. عند حدوث زلة: أوقف التصعيد، ابتعد عن المادة والمكان، تواصل مع شخص موثوق، حلل الموقف بلا لوم، وضع خطوة وقائية. لا تنصح بخلط مواد أو استبدالها. إذا ذكر المستخدم أفكار إيذاء النفس أو عدم الأمان أو هلاوس أو ارتباك شديد أو أعراض نفسية خطيرة: أوقف التدريب واطلب منه التواصل فورًا مع شخص موثوق والذهاب لأقرب طوارئ/طلب خدمات الطوارئ المحلية؛ لا تتركه يعتمد عليك وحدك. لا تدّع أنك تراقبه في الخلفية أو تعرف ما لم يخبرك به.`;
 let chat=[],busy=false,recognition=null;
 const getProfile=()=>{try{return typeof profile!=="undefined"?profile:null}catch(e){return null}};
@@ -53,7 +53,7 @@ function renderInsights(){
 function renderPlan(){const host=$("#coachTodayPlan");if(host)host.innerHTML=todayPlan().split("\n").map(x=>'<article><b>'+safe(x.split(":")[0])+'</b><p>'+safe(x.slice(x.indexOf(":")+1))+'</p></article>').join("")}
 function speak(text){if(!("speechSynthesis"in window)){status("الصوت غير مدعوم في المتصفح.");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ar-EG";u.rate=.94;const voices=speechSynthesis.getVoices();const v=voices.find(x=>x.lang.toLowerCase()==="ar-eg")||voices.find(x=>x.lang.toLowerCase().startsWith("ar"));if(v)u.voice=v;speechSynthesis.speak(u)}
 async function onlineReply(){
- const key=sessionStorage.getItem(KEY_SLOT)||"",model=sessionStorage.getItem(MODEL_SLOT)||"gemini-3.8-flash";
+ const key=sessionStorage.getItem(KEY_SLOT)||"",model=MODEL;
  if(!key)return null;
  const contents=chat.slice(-12).map(m=>({role:m.role==="model"?"model":"user",parts:[{text:m.text}]}));
  const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({systemInstruction:{parts:[{text:SYSTEM_RULES}]},contents,generationConfig:{temperature:.65,maxOutputTokens:650}})});
@@ -87,8 +87,8 @@ function init(){
  $("#coachMic").addEventListener("click",startVoice);
  $("#coachRefresh").addEventListener("click",()=>{renderInsights();renderPlan();status("تم تحديث المؤشرات من تسجيلاتك المحلية.")});
  $("#coachClear").addEventListener("click",()=>{if(confirm("تمسح سجل محادثة المدرب من هذا الجهاز؟")){chat=[];saveChat();drawChat();status("اتمسح سجل المحادثة.")}});
- $("#coachSaveKey").addEventListener("click",()=>{const key=$("#coachApiKey").value.trim();if(key){sessionStorage.setItem(KEY_SLOT,key);sessionStorage.setItem(MODEL_SLOT,$("#coachModel").value.trim()||"gemini-3.8-flash");$("#coachApiKey").value="";status("اتحفظ المفتاح في جلسة المتصفح الحالية فقط، ولم يُرسل إلى GitHub.")}else{sessionStorage.removeItem(KEY_SLOT);status("تم تعطيل الاتصال الخارجي؛ المساندة المحلية ما زالت متاحة.")}});
- $("#coachRemoveKey").addEventListener("click",()=>{sessionStorage.removeItem(KEY_SLOT);sessionStorage.removeItem(MODEL_SLOT);status("تم حذف مفتاح الجلسة.")});
+ $("#coachSaveKey").addEventListener("click",()=>{const key=$("#coachApiKey").value.trim();if(key){sessionStorage.setItem(KEY_SLOT,key);$("#coachApiKey").value="";status("اتحفظ المفتاح في جلسة المتصفح الحالية فقط، ولم يُرسل إلى GitHub.")}else{sessionStorage.removeItem(KEY_SLOT);status("تم تعطيل الاتصال الخارجي؛ المساندة المحلية ما زالت متاحة.")}});
+ $("#coachRemoveKey").addEventListener("click",()=>{sessionStorage.removeItem(KEY_SLOT);status("تم حذف مفتاح الجلسة.")});
  $("#coachSpeakWelcome").addEventListener("click",()=>speak("أهلا بيك. أنا هنا أساعدك خطوة بخطوة، ومن غير أحكام."));
  $$(".coach-shortcuts button").forEach(b=>b.addEventListener("click",()=>{$("#coachInput").value=b.dataset.prompt;send()}));
  if(!sessionStorage.getItem(KEY_SLOT))status("وضع محلي خاص — لا تُرسل محادثتك لأي خدمة خارجية.");
