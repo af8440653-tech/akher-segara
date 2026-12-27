@@ -28,7 +28,8 @@ jobs:
           test -f manifest.webmanifest
           test -f sw.js
           test -f icon.svg
-          node --check app.js\n          node --check coach.js
+          node --check app.js
+          node --check coach.js
           python -m json.tool manifest.webmanifest >/dev/null
       - name: Configure Pages
         uses: actions/configure-pages@v5
