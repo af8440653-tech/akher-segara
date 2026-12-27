@@ -1,0 +1,20 @@
+{
+  "name": "آخر سيجارة - مركز التعافي الشخصي",
+  "short_name": "آخر سيجارة",
+  "description": "مساعد تعافٍ سلوكي للحشيش والتبغ",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09151d",
+  "theme_color": "#0b1720",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
