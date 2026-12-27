@@ -2,7 +2,7 @@ const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const STORAGE_KEY = "akher-segara-v1";
 let profile = null, checkins = [], startDate = null, timer = null, secondsLeft = 600, currentStep = 0;
-const screens = ["welcome","setup","dashboard","plan","urge","social","checkin","recovery","privacy"];
+const screens = ["welcome","setup","dashboard","plan","urge","social","checkin","recovery","coach","privacy"];
 const labels = {friends:"الأصحاب",home:"البيت",work:"الشغل",coffee:"القهوة",stress:"التوتر",boredom:"الملل",night:"الليل",alone:"الوحدة"};
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
 function showScreen(id){screens.forEach(x=>$("#"+x)?.classList.toggle("active",x===id));$("#bottomNav").hidden=["welcome","setup"].includes(id);$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.nav===id));window.scrollTo({top:0,behavior:"smooth"});if(id==="dashboard")renderDashboard();if(id==="plan")renderPlan();if(id==="recovery")renderRecovery();if(id==="checkin")renderCheckinHistory()}
