@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1720">
+  <meta name="description" content="آخر سيجارة — مركز تعافٍ رقمي يساعدك على الإقلاع عن الحشيش والتبغ بخطة سلوكية شخصية.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <title>آخر سيجارة | مركز التعافي الشخصي</title>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="آخر سيجارة - الرئيسية" data-nav="dashboard">
+      <span class="brand-mark">نَفَس</span><span><b>آخر سيجارة</b><small>مركز التعافي الشخصي</small></span>
+    </a>
+    <button class="icon-btn" id="privacyBtn" aria-label="الخصوصية" title="الخصوصية">⌑</button>
+  </header>
+  <main id="app" class="app-shell">
+    <section id="welcome" class="screen active">
+      <div class="hero">
+        <div class="hero-orb"><span>✦</span></div>
+        <p class="eyebrow">رحلتك تبدأ بخطوة واعية</p>
+        <h1>استعد حياتك،<br><em>نَفَس بعد نَفَس.</em></h1>
+        <p class="lead">خطة تعافٍ شخصية للحشيش والتبغ، ومساندة عملية وقت الرغبة، حتى لو كان اللي حواليك بيدخنوا.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="startBtn">ابدأ التقييم الشخصي <span>←</span></button>
+          <button class="btn btn-ghost" id="resumeBtn" hidden>متابعة رحلتي</button>
+        </div>
+        <div class="trust-row"><span>◈ خصوصيتك أولًا</span><span>◈ يعمل دون اتصال بعد التحميل</span><span>◈ لا اشتراكات</span></div>
+      </div>
+      <div class="feature-grid">
+        <article class="glass-card"><span class="feature-icon">◎</span><b>خطة تناسبك</b><p>تتكون من مدة وكمية وتوقيت الاستخدام ومحفزاتك.</p></article>
+        <article class="glass-card"><span class="feature-icon">⌁</span><b>مقاومة الرغبة</b><p>خطوات قصيرة قابلة للتنفيذ في المواقف الصعبة.</p></article>
+        <article class="glass-card"><span class="feature-icon">✧</span><b>تقدم واقعي</b><p>تابع النوم والمزاج والرغبة دون وعود طبية زائفة.</p></article>
+      </div>
+      <p class="disclaimer">هذا التطبيق أداة مساعدة للتثقيف والمتابعة السلوكية، وليس طبيبًا أو بديلًا عن الرعاية الطبية المتخصصة.</p>
+    </section>
+    <section id="setup" class="screen">
+      <div class="section-head"><p class="eyebrow">ملف التعافي · تقييم أولي</p><h2>خلينا نفهم نمطك<br><em>من غير أحكام.</em></h2><p class="muted">إجاباتك تساعدنا نقترح خطوات مناسبة. تقدر تتخطى أي سؤال غير مريح، لكن اكتمال الإجابات يحسن دقة التخصيص.</p></div>
+      <div class="progress-track"><span id="setupProgress"></span></div><div class="step-label" id="stepLabel">الخطوة 1 من 5</div>
+      <form id="assessmentForm" autocomplete="off">
+        <div class="question-step active" data-step="0"><h3>أولًا: الحشيش</h3>
+          <label>منذ متى تستخدم الحشيش؟<select name="cannabisDuration" required><option value="">اختر</option><option value="less3">أقل من 3 شهور</option><option value="3to12">3 شهور إلى سنة</option><option value="1to3">من سنة إلى 3 سنوات</option><option value="3to5">من 3 إلى 5 سنوات</option><option value="5to10">من 5 إلى 10 سنوات</option><option value="over10">أكثر من 10 سنوات</option></select></label>
+          <label>كم يومًا تستخدمه في الأسبوع؟<select name="cannabisDays" required><option value="">اختر</option><option value="1">يوم واحد</option><option value="2-3">2–3 أيام</option><option value="4-5">4–5 أيام</option><option value="6-7">6–7 أيام</option></select></label>
+          <label>كم مرة تقريبًا في يوم الاستخدام؟<select name="cannabisFrequency" required><option value="">اختر</option><option value="1">مرة واحدة</option><option value="2-3">2–3 مرات</option><option value="4-6">4–6 مرات</option><option value="7+">أكثر من 6 مرات / على مدار اليوم</option></select></label>
+          <label>أول استخدام بعد الاستيقاظ عادةً؟<select name="firstUse" required><option value="">اختر</option><option value="within30">خلال 30 دقيقة</option><option value="30to2">بعد 30 دقيقة إلى ساعتين</option><option value="2to6">بعد 2–6 ساعات</option><option value="evening">في المساء فقط</option><option value="varies">يختلف حسب اليوم</option></select></label>
+          <label>الكمية المعتادة (اختياري)<input name="cannabisAmount" placeholder="مثال: عدد اللفافات أو وصف تقريبي"></label>
+          <label>هل تخلطه بالتبغ؟<select name="mixedTobacco"><option value="">اختر</option><option value="yes">نعم غالبًا</option><option value="sometimes">أحيانًا</option><option value="no">لا</option><option value="unknown">مش متأكد</option></select></label>
+        </div>
+        <div class="question-step" data-step="1"><h3>ثانيًا: السجائر والتبغ</h3>
+          <label>عدد السجائر يوميًا تقريبًا؟<select name="cigarettes" required><option value="">اختر</option><option value="0">لا أدخن سجائر منفصلة</option><option value="1-5">1–5</option><option value="6-10">6–10</option><option value="11-20">11–20</option><option value="21+">أكثر من 20</option></select></label>
+          <label>أول سيجارة بعد الاستيقاظ؟<select name="firstCigarette"><option value="">اختر</option><option value="5">خلال 5 دقائق</option><option value="30">خلال 6–30 دقيقة</option><option value="60">بعد 30–60 دقيقة</option><option value="later">بعد أكثر من ساعة</option><option value="none">لا أدخن</option></select></label>
+          <label>هل سبق وحاولت التوقف؟<select name="quitAttempts"><option value="">اختر</option><option value="never">لا</option><option value="once">مرة واحدة</option><option value="several">أكثر من مرة</option></select></label>
+          <label>إيه أكتر حاجة رجعتك؟<select name="relapseReason"><option value="">اختر</option><option value="friends">الأصحاب والمدخنين حولي</option><option value="stress">التوتر أو الزعل</option><option value="sleep">الأرق أو الأحلام</option><option value="boredom">الملل والفراغ</option><option value="craving">الرغبة الشديدة</option><option value="other">سبب آخر / لا أعرف</option></select></label>
+        </div>
+        <div class="question-step" data-step="2"><h3>ثالثًا: المحفزات والبيئة</h3><p class="muted">حدد المواقف اللي بتقربك من التدخين. تقدر تختار أكتر من اختيار.</p>
+          <div class="choice-grid">
+            <label class="choice"><input type="checkbox" name="triggers" value="friends"><span>الأصحاب بيدخنوا</span></label><label class="choice"><input type="checkbox" name="triggers" value="home"><span>في البيت</span></label><label class="choice"><input type="checkbox" name="triggers" value="work"><span>في الشغل</span></label><label class="choice"><input type="checkbox" name="triggers" value="coffee"><span>مع القهوة أو الشاي</span></label><label class="choice"><input type="checkbox" name="triggers" value="stress"><span>وقت التوتر</span></label><label class="choice"><input type="checkbox" name="triggers" value="boredom"><span>وقت الملل</span></label><label class="choice"><input type="checkbox" name="triggers" value="night"><span>بالليل وقبل النوم</span></label><label class="choice"><input type="checkbox" name="triggers" value="alone"><span>لما أكون لوحدي</span></label>
+          </div>
+          <label>هل تقدر تبعد مؤقتًا عن أماكن التدخين؟<select name="avoidPlaces"><option value="">اختر</option><option value="yes">غالبًا أقدر</option><option value="partly">جزئيًا</option><option value="no">صعب بسبب الشغل أو البيت</option></select></label>
+          <label>هل يوجد شخص داعم تثق به؟<select name="support"><option value="">اختر</option><option value="yes">نعم</option><option value="no">لا حاليًا</option><option value="maybe">مش متأكد</option></select></label>
+        </div>
+        <div class="question-step" data-step="3"><h3>رابعًا: صحتك وأمانك</h3><p class="muted">الأسئلة دي لتحديد هل تحتاج دعمًا طبيًا قبل وضع الخطة. مش هنشخصك من الإجابات.</p>
+          <label>هل لديك حالة صحية أو أدوية منتظمة؟<select name="health" required><option value="">اختر</option><option value="no">لا أعرف عن وجود مشكلة</option><option value="yes">نعم</option><option value="prefer">أفضل عدم الإجابة</option></select></label>
+          <label>هل سبق أن ظهرت أعراض نفسية شديدة عند التوقف، مثل هلع شديد أو اكتئاب شديد أو هلاوس؟<select name="severeWithdrawal" required><option value="">اختر</option><option value="no">لا</option><option value="yes">نعم</option><option value="unsure">مش متأكد</option></select></label>
+          <label>هل تستخدم الكحول أو مهدئات أو مواد أخرى؟<select name="otherSubstances" required><option value="">اختر</option><option value="no">لا</option><option value="yes">نعم</option><option value="prefer">أفضل عدم الإجابة</option></select></label>
+          <label>هل لديك الآن أفكار بإيذاء نفسك أو تشعر أنك غير آمن؟<select name="safety" required><option value="">اختر</option><option value="no">لا</option><option value="yes">نعم</option><option value="prefer">أفضل عدم الإجابة</option></select></label>
+        </div>
+        <div class="question-step" data-step="4"><h3>خامسًا: هدفك</h3>
+          <label>ما هدفك الأساسي؟<select name="goal" required><option value="">اختر</option><option value="both">التوقف عن الحشيش والسجائر معًا</option><option value="cannabis">التوقف عن الحشيش أولًا</option><option value="tobacco">التوقف عن السجائر أولًا</option><option value="unsure">أحتاج مساعدة لتحديد البداية</option></select></label>
+          <label>ما أهم سبب للتوقف بالنسبة لك؟<textarea name="motivation" rows="3" placeholder="صحتك، أسرتك، تركيزك، فلوسك، حريتك..."></textarea></label>
+          <label>متى تحب تبدأ؟<select name="startWhen"><option value="">ساعدني أختار</option><option value="today">من النهارده</option><option value="week">خلال أسبوع</option><option value="guided">بعد ما أراجع الخطة</option></select></label>
+          <div class="notice">لو عندك أعراض نفسية شديدة أو استخدام متزامن لمواد أخرى، الأفضل تقييم مختص قبل بدء خطة توقف ذاتية. التطبيق لن يصف أدوية أو يحدد جرعات.</div>
+        </div>
+        <div class="form-actions"><button type="button" class="btn btn-ghost" id="prevStep">السابق</button><button type="button" class="btn btn-primary" id="nextStep">التالي <span>←</span></button><button type="submit" class="btn btn-primary" id="finishAssessment" hidden>أنشئ خطتي الشخصية ✦</button></div>
+      </form>
+    </section>
+    <section id="dashboard" class="screen">
+      <div class="dashboard-head"><div><p class="eyebrow">مساحتك الخاصة</p><h2>أهلًا بيك في<br><em>رحلة التعافي.</em></h2></div><div class="streak-orb"><strong id="dayCount">0</strong><small>يوم تعافٍ</small></div></div>
+      <div id="safetyBanner" class="notice warning" hidden></div>
+      <div class="glass-card plan-card"><div class="card-top"><span class="pill">خطة شخصية أولية</span><span id="planLevel" class="muted small">تتحدث مع تسجيلاتك</span></div><h3 id="planTitle">خطوتك الأولى</h3><p id="planSummary" class="muted"></p><button class="btn btn-primary btn-wide" data-nav="plan">افتح خطة اليوم <span>←</span></button></div>
+      <div class="metric-grid"><article class="metric glass-card"><span>◉</span><b id="cravingMetric">—</b><small>الرغبة اليوم (0–10)</small></article><article class="metric glass-card"><span>☾</span><b id="sleepMetric">—</b><small>ساعات النوم</small></article><article class="metric glass-card"><span>♡</span><b id="moodMetric">—</b><small>الحالة المزاجية</small></article></div>
+      <div class="section-title"><h3>أدوات سريعة</h3><span class="muted small">وقت ما تحتاجها</span></div>
+      <div class="tool-grid"><button class="tool glass-card" data-nav="urge"><span>〰</span><b>الرغبة دلوقتي</b><small>خطة 10 دقائق</small></button><button class="tool glass-card" data-nav="social"><span>♧</span><b>وسط المدخنين</b><small>مواقف وردود جاهزة</small></button><button class="tool glass-card" data-nav="checkin"><span>✎</span><b>تسجيل يومي</b><small>سجل حالتك</small></button><button class="tool glass-card" data-nav="recovery"><span>✧</span><b>رحلة الجسم</b><small>التغيرات المتوقعة</small></button></div>
+      <div class="glass-card quote-card"><span>✦ تذكير اليوم</span><p>الرغبة موجة: ممكن تعلى، لكنها مش أمر لازم تنفذه. جرّب تأجل القرار عشر دقائق وغيّر مكانك.</p></div>
+    </section>
+    <section id="plan" class="screen"><div class="section-head"><p class="eyebrow">خطة التعافي الشخصية</p><h2>خطة قابلة للتعديل،<br><em>مش حكم نهائي.</em></h2><p class="muted">المقترحات مبنية على إجابات التقييم، وتحتاج مراجعة مختص عند وجود عوامل خطورة.</p></div><div id="planContent"></div></section>
+    <section id="urge" class="screen"><div class="section-head"><p class="eyebrow">مساندة فورية</p><h2>الرغبة قوية؟<br><em>خلينا نعدّي الموجة.</em></h2><p class="muted">ابدأ مؤقتًا مدته 10 دقائق. مش مطلوب منك تفكر في العمر كله؛ ركز على الدقائق الجاية.</p></div>
+      <div class="timer-card glass-card"><div class="timer-ring"><strong id="timerDisplay">10:00</strong><small>دقائق لنفسك</small></div><button class="btn btn-primary btn-wide" id="timerStart">ابدأ العشر دقائق</button><button class="btn btn-ghost btn-wide" id="timerReset">إعادة ضبط</button></div>
+      <div class="steps-list"><article><b>01 · غيّر المكان</b><p>قوم من مكان التدخين، وادخل مكانًا مفتوحًا أو خاليًا من الدخان.</p></article><article><b>02 · هدّي جسمك</b><p>تنفس بهدوء: شهيق مريح وزفير أطول، من غير إجبار أو حبس للنفس.</p></article><article><b>03 · اشغل إيدك وفمك</b><p>اشرب ماء، امضغ علكة عادية، أو امسك شيئًا يشغل إيدك.</p></article><article><b>04 · تواصل</b><p>ابعت لشخص داعم: «الرغبة عالية عندي، كلمني عشر دقايق».</p></article></div>
+      <div class="glass-card"><label>شدة الرغبة الآن <output id="urgeValue">5/10</output><input id="urgeRange" type="range" min="0" max="10" value="5"></label><button class="btn btn-primary btn-wide" id="saveUrge">سجل شدة الرغبة</button></div>
+    </section>
+    <section id="social" class="screen"><div class="section-head"><p class="eyebrow">مهارات المواقف الاجتماعية</p><h2>تقدر تتعافى<br><em>حتى وسط المدخنين.</em></h2><p class="muted">مش مطلوب تعزل نفسك عن العالم. المطلوب تجهز رد وخطة خروج قبل الموقف.</p></div>
+      <div class="scenario-list"><article class="glass-card"><span class="pill">لما حد يعرض عليك</span><h3>«خد نفس، مش هتخسر حاجة»</h3><p class="script">«متشكر، أنا موقف ومش عايز أرجع. خلينا نكمل كلامنا.»</p><button class="copy-btn" data-copy="متشكر، أنا موقف ومش عايز أرجع. خلينا نكمل كلامنا.">نسخ الرد</button></article><article class="glass-card"><span class="pill">وقت استراحة الشغل</span><h3>الكل نازل يدخن</h3><p>اختار استراحة بديلة: امشِ خمس دقائق، اشترِ ماء، أو اقعد مع زميل غير مدخن. لو لازم تنزل، قف بعيد عن دائرة التدخين وحدد وقت خروج.</p></article><article class="glass-card"><span class="pill">في البيت أو مع الأصحاب</span><h3>الدخان قدامك</h3><p>اطلب بهدوء عدم عرض السجائر أو الحشيش عليك، واتفق على مكان خالٍ من التدخين. احتفظ بخطة مغادرة لو زادت الرغبة.</p></article><article class="glass-card"><span class="pill">لو ضغطوا عليك</span><h3>كرر الرد من غير نقاش</h3><p>استخدم أسلوب «الأسطوانة المشروخة»: نفس الجملة القصيرة، ثم غيّر الموضوع أو غادر الموقف.</p></article></div>
+      <div class="notice">لو التعرض للدخان لا يمكن تجنبه بسبب السكن أو العمل، سجّل ذلك في التقييم واطلب دعمًا من شخص موثوق أو مختص لو كان ضغط البيئة شديدًا.</div>
+    </section>
+    <section id="checkin" class="screen"><div class="section-head"><p class="eyebrow">متابعة يومية</p><h2>إيه أخبارك<br><em>النهارده؟</em></h2><p class="muted">التسجيل مش امتحان. الصراحة بتساعدنا نعرف إيه اللي محتاج يتغير.</p></div>
+      <form id="checkinForm" class="glass-card checkin-form"><label>شدة الرغبة في الحشيش (0–10)<output id="cannabisCraveOut">0</output><input type="range" name="cannabisCraving" min="0" max="10" value="0"></label><label>شدة الرغبة في السجائر (0–10)<output id="tobaccoCraveOut">0</output><input type="range" name="tobaccoCraving" min="0" max="10" value="0"></label>
+        <label>المزاج اليوم<select name="mood"><option value="good">جيد</option><option value="okay" selected>متوسط</option><option value="low">منخفض</option><option value="anxious">قلق أو متوتر</option><option value="irritable">عصبي</option></select></label><label>نمت كام ساعة؟<input name="sleep" type="number" min="0" max="24" step=".5" value="7"></label><label>هل استخدمت اليوم؟<select name="used"><option value="no">لا</option><option value="cannabis">حشيش</option><option value="tobacco">سجائر / تبغ</option><option value="both">الاتنين</option></select></label><label>إيه أصعب موقف واجهك؟<textarea name="challenge" rows="3" placeholder="اكتب باختصار..."></textarea></label><label>إيه حاجة واحدة نجحت تعملها؟<textarea name="win" rows="2" placeholder="حتى لو صغيرة..."></textarea></label><button class="btn btn-primary btn-wide" type="submit">احفظ تسجيل اليوم</button></form><div id="checkinFeedback" class="notice" hidden></div>
+    </section>
+    <section id="recovery" class="screen"><div class="section-head"><p class="eyebrow">معرفة موثوقة</p><h2>إيه اللي ممكن<br><em>تحسه بعد التوقف؟</em></h2><p class="muted">الأعراض تختلف من شخص لآخر. التوقيتات التالية نطاقات تقريبية وليست وعدًا بحدوث عرض في يوم محدد.</p></div><div class="timeline" id="recoveryTimeline"></div><div class="notice">لا توجد خريطة علمية دقيقة تثبت تغيرًا جسديًا محددًا لكل يوم بعد ترك الحشيش. لذلك نعرض النوافذ الزمنية المدعومة، ونستخدم المتابعة اليومية لتسجيل تجربتك الفعلية بدل اختراع تحسن يومي.</div>
+      <h3 class="subheading">مصادر طبية موثوقة</h3><div class="source-list"><a href="https://www.euda.europa.eu/best-practice/evidence-summaries/psychosocial-interventions-reduce-cannabis-use-and-improve-psychosocial-functioning_en" target="_blank" rel="noopener">EUDA · العلاجات النفسية والسلوكية للحشيش ↗</a><a href="https://nida.nih.gov/research-topics/cannabis-marijuana" target="_blank" rel="noopener">NIDA · معلومات علمية عن القنب ↗</a><a href="https://www.who.int/publications/i/item/9789240096431" target="_blank" rel="noopener">WHO · إرشادات الإقلاع عن التبغ ↗</a><a href="https://www.cdc.gov/tobacco/quit_smoking/" target="_blank" rel="noopener">CDC · الإقلاع عن التدخين ↗</a></div>
+    </section>
+    <section id="privacy" class="screen"><div class="section-head"><p class="eyebrow">الخصوصية والتحكم</p><h2>بياناتك<br><em>تحت سيطرتك.</em></h2></div><div class="glass-card"><h3>التخزين المحلي</h3><p class="muted">هذه النسخة الأولية تحفظ البيانات على نفس المتصفح والجهاز، ولا تنشئ حسابًا سحابيًا. لا تحفظ معلومات شديدة الحساسية على جهاز مشترك.</p><button class="btn btn-ghost btn-wide" id="exportData">تصدير نسخة احتياطية</button><button class="btn btn-ghost btn-wide" id="deleteData">مسح بيانات هذا الجهاز</button></div><div class="notice warning">التخزين المحلي في هذه النسخة ليس تشفيرًا طبيًا معتمدًا. لا تستخدم جهازًا مشتركًا، واقفل هاتفك برمز قوي. يلزم تدقيق أمني مستقل قبل جمع بيانات مستخدمين حقيقية على نطاق واسع.</div></section>
+  </main>
+  <nav class="bottom-nav" id="bottomNav" hidden aria-label="التنقل الرئيسي"><button data-nav="dashboard" class="nav-item active"><span>⌂</span><small>الرئيسية</small></button><button data-nav="plan" class="nav-item"><span>▤</span><small>خطتي</small></button><button data-nav="urge" class="nav-item"><span>〰</span><small>مساعدة</small></button><button data-nav="recovery" class="nav-item"><span>✧</span><small>التعافي</small></button><button data-nav="privacy" class="nav-item"><span>◌</span><small>بياناتي</small></button></nav>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
