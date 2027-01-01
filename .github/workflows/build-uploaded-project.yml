@@ -19,12 +19,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract project archive
+      - name: Locate and extract project archive
+        shell: bash
         run: |
-          test -f akher-segara-android-project.zip
+          set -euo pipefail
+          echo "Repository root: $GITHUB_WORKSPACE"
+          ls -lah
+          ARCHIVE="akher-segara-android-project.zip"
+          if [[ ! -f "$ARCHIVE" ]]; then
+            echo "ERROR: $ARCHIVE is not present at the repository root."
+            echo "Upload the ZIP to the root of branch android-from-uploaded-file-2027-01-01 (not inside a folder)."
+            find . -maxdepth 3 -type f -iname '*.zip' -print || true
+            exit 1
+          fi
           mkdir -p extracted
-          unzip -q akher-segara-android-project.zip -d extracted
-          test -f extracted/akher-segara-android/index.html
+          unzip -q "$ARCHIVE" -d extracted
+          if [[ ! -f extracted/akher-segara-android/index.html ]]; then
+            echo "ERROR: ZIP must contain akher-segara-android/index.html."
+            find extracted -maxdepth 4 -type f | head -80
+            exit 1
+          fi
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -66,16 +80,16 @@ jobs:
           python -m pip install --quiet pillow
           python scripts/apply-android-icons.py
 
-      - name: Build debug APK
+      - name: Build single debug APK
         working-directory: extracted/akher-segara-android/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew --no-daemon assembleDebug
 
-      - name: Upload APK
+      - name: Upload single APK
         uses: actions/upload-artifact@v4
         with:
-          name: akher-segara-debug-apk
+          name: akher-segara-apk
           path: extracted/akher-segara-android/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
