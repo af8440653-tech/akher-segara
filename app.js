@@ -1,6 +1,8 @@
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const STORAGE_KEY = "akher-segara-v1";
+const COACH_CHAT_STORAGE_KEY = "akher-segara-coach-chat-v2";
+const COACH_API_KEY_SESSION = "akher-segara-gemini-key-session";
 let profile = null, checkins = [], startDate = null, timer = null, secondsLeft = 600, currentStep = 0;
 const screens = ["welcome","setup","dashboard","plan","urge","social","checkin","recovery","coach","privacy"];
 const labels = {friends:"الأصحاب",home:"البيت",work:"الشغل",coffee:"القهوة",stress:"التوتر",boredom:"الملل",night:"الليل",alone:"الوحدة"};
@@ -54,7 +56,7 @@ let installPromptEvent=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPromptEvent=e;$("#installAppBtn").hidden=false;});
 $("#installAppBtn").addEventListener("click",async()=>{if(!installPromptEvent){toast("من قائمة المتصفح اختار إضافة إلى الشاشة الرئيسية");return;}installPromptEvent.prompt();await installPromptEvent.userChoice;installPromptEvent=null;$("#installAppBtn").hidden=true;});
 window.addEventListener("appinstalled",()=>{installPromptEvent=null;$("#installAppBtn").hidden=true;toast("تم تثبيت التطبيق على هاتفك");});
-$("#deleteData").addEventListener("click",()=>{if(confirm("هل أنت متأكد من مسح كل بيانات التعافي من هذا الجهاز؟ لا يمكن التراجع.")){localStorage.removeItem(STORAGE_KEY);profile=null;checkins=[];startDate=null;showScreen("welcome");$("#resumeBtn").hidden=true;toast("تم مسح البيانات من هذا المتصفح")}});
+$("#deleteData").addEventListener("click",()=>{if(confirm("هل أنت متأكد من مسح كل بيانات التعافي من هذا الجهاز؟ لا يمكن التراجع.")){localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(COACH_CHAT_STORAGE_KEY);sessionStorage.removeItem(COACH_API_KEY_SESSION);if(timer){clearInterval(timer);timer=null;}secondsLeft=600;updateTimer();profile=null;checkins=[];startDate=null;showScreen("welcome");$("#resumeBtn").hidden=true;toast("تم مسح بيانات التعافي والمحادثة ومفتاح الجلسة من هذا المتصفح")}});
 function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 load();if(profile){$("#resumeBtn").hidden=false;showScreen("dashboard")}else showScreen("welcome");renderRecovery();updateTimer();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
