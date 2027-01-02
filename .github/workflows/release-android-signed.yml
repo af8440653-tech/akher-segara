@@ -1,0 +1,134 @@
+name: Build and publish signed Android release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Version name (for example 1.0.0)'
+        required: true
+        default: '1.0.0'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check signing secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_B64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing GitHub Actions secret for ${name}. Add the four ANDROID_* secrets before running this workflow."
+              exit 1
+            fi
+          done
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: latest
+          accept-android-sdk-licenses: true
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Install app and updater dependencies
+        run: |
+          npm install
+          npm install --no-save @capacitor/filesystem@^9.0.0 @capacitor/file-transfer@^9.0.0 @capgo/capacitor-file-opener@^9.0.3 esbuild
+
+      - name: Validate original source
+        run: npm run validate
+
+      - name: Build web assets and updater
+        env:
+          APP_VERSION_NAME: ${{ inputs.version_name }}
+          APP_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          npm run build
+          node scripts/build-v2.mjs
+
+      - name: Generate and sync Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+          python -m pip install --quiet pillow
+          python scripts/apply-android-icons.py
+
+      - name: Prepare signed Android release
+        env:
+          APP_VERSION_NAME: ${{ inputs.version_name }}
+          APP_VERSION_CODE: ${{ github.run_number }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/app/release.keystore
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > android/app/release.keystore
+          chmod 600 android/app/release.keystore
+          node scripts/prepare-android.mjs
+
+      - name: Build signed Release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Verify and hash release APK
+        env:
+          VERSION_NAME: ${{ inputs.version_name }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          mkdir -p release-assets
+          cp "$APK" release-assets/akher-segara.apk
+          cd release-assets
+          sha256sum akher-segara.apk > akher-segara.apk.sha256
+          HASH="$(cut -d' ' -f1 akher-segara.apk.sha256)"
+          {
+            echo "إصدار آخر سيجارة الرسمي"
+            echo
+            echo "AKHER_VERSION_NAME=$VERSION_NAME"
+            echo "AKHER_VERSION_CODE=$VERSION_CODE"
+            echo "AKHER_SHA256=$HASH"
+            echo
+            echo "التحديث يحتفظ ببيانات التطبيق عند التثبيت فوق النسخة السابقة بنفس التوقيع."
+            echo "يطلب Android موافقة المستخدم لإكمال تثبيت التحديث."
+          } > release-body.txt
+          cat release-body.txt
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.version_name }}
+          name: آخر سيجارة ${{ inputs.version_name }}
+          body_path: release-assets/release-body.txt
+          files: |
+            release-assets/akher-segara.apk
+            release-assets/akher-segara.apk.sha256
+          fail_on_unmatched_files: true
+          generate_release_notes: false
