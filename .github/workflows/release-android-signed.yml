@@ -19,6 +19,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Extract Android project and apply v2 source tools
+        run: |
+          set -euo pipefail
+          mkdir -p extracted
+          unzip -q akher-segara-android-project.zip -d extracted
+          APP_DIR="$GITHUB_WORKSPACE/extracted/akher-segara-android"
+          test -f "$APP_DIR/package.json"
+          cp scripts/app-updater.mjs scripts/build-v2.mjs scripts/prepare-android.mjs "$APP_DIR/scripts/"
+
       - name: Check signing secrets
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -53,14 +62,17 @@ jobs:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Install app and updater dependencies
+        working-directory: extracted/akher-segara-android
         run: |
           npm install
           npm install --no-save @capacitor/filesystem@^9.0.0 @capacitor/file-transfer@^9.0.0 @capgo/capacitor-file-opener@^9.0.3 esbuild
 
       - name: Validate original source
+        working-directory: extracted/akher-segara-android
         run: npm run validate
 
       - name: Build web assets and updater
+        working-directory: extracted/akher-segara-android
         env:
           APP_VERSION_NAME: ${{ inputs.version_name }}
           APP_VERSION_CODE: ${{ github.run_number }}
@@ -69,6 +81,7 @@ jobs:
           node scripts/build-v2.mjs
 
       - name: Generate and sync Android project
+        working-directory: extracted/akher-segara-android
         run: |
           npx cap add android
           npx cap sync android
@@ -76,13 +89,14 @@ jobs:
           python scripts/apply-android-icons.py
 
       - name: Prepare signed Android release
+        working-directory: extracted/akher-segara-android
         env:
           APP_VERSION_NAME: ${{ inputs.version_name }}
           APP_VERSION_CODE: ${{ github.run_number }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/app/release.keystore
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/extracted/akher-segara-android/android/app/release.keystore
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
@@ -91,12 +105,13 @@ jobs:
           node scripts/prepare-android.mjs
 
       - name: Build signed Release APK
-        working-directory: android
+        working-directory: extracted/akher-segara-android/android
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease
 
       - name: Verify and hash release APK
+        working-directory: extracted/akher-segara-android
         env:
           VERSION_NAME: ${{ inputs.version_name }}
           VERSION_CODE: ${{ github.run_number }}
@@ -126,9 +141,9 @@ jobs:
         with:
           tag_name: v${{ inputs.version_name }}
           name: آخر سيجارة ${{ inputs.version_name }}
-          body_path: release-assets/release-body.txt
+          body_path: extracted/akher-segara-android/release-assets/release-body.txt
           files: |
-            release-assets/akher-segara.apk
-            release-assets/akher-segara.apk.sha256
+            extracted/akher-segara-android/release-assets/akher-segara.apk
+            extracted/akher-segara-android/release-assets/akher-segara.apk.sha256
           fail_on_unmatched_files: true
           generate_release_notes: false
