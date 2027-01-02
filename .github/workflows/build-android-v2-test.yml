@@ -19,6 +19,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Extract Android project and apply v2 source tools
+        run: |
+          set -euo pipefail
+          mkdir -p extracted
+          unzip -q akher-segara-android-project.zip -d extracted
+          APP_DIR="$GITHUB_WORKSPACE/extracted/akher-segara-android"
+          test -f "$APP_DIR/package.json"
+          cp scripts/app-updater.mjs scripts/build-v2.mjs scripts/prepare-android.mjs "$APP_DIR/scripts/"
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -38,14 +47,17 @@ jobs:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Install app dependencies
+        working-directory: extracted/akher-segara-android
         run: |
           npm install
           npm install --no-save @capacitor/filesystem@^9.0.0 @capacitor/file-transfer@^9.0.0 @capgo/capacitor-file-opener@^9.0.3 esbuild
 
       - name: Validate original source
+        working-directory: extracted/akher-segara-android
         run: npm run validate
 
       - name: Build web assets and updater
+        working-directory: extracted/akher-segara-android
         env:
           APP_VERSION_NAME: 1.0.0
           APP_VERSION_CODE: 1
@@ -54,6 +66,7 @@ jobs:
           node scripts/build-v2.mjs
 
       - name: Generate and sync Android project
+        working-directory: extracted/akher-segara-android
         run: |
           npx cap add android
           npx cap sync android
@@ -61,19 +74,22 @@ jobs:
           python scripts/apply-android-icons.py
 
       - name: Prepare Android update installer
+        working-directory: extracted/akher-segara-android
         env:
           APP_VERSION_NAME: 1.0.0
           APP_VERSION_CODE: 1
         run: node scripts/prepare-android.mjs
 
       - name: Build debug APK
-        working-directory: android
+        working-directory: extracted/akher-segara-android/android
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
 
       - name: Verify APK output
+        working-directory: extracted/akher-segara-android
         run: |
+          set -euo pipefail
           test -s android/app/build/outputs/apk/debug/app-debug.apk
           sha256sum android/app/build/outputs/apk/debug/app-debug.apk
           unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -E 'AndroidManifest.xml|classes.dex'
@@ -82,7 +98,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: akher-segara-v2-debug-test
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/akher-segara-android/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
 
