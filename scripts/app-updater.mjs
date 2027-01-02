@@ -41,9 +41,7 @@ function addUpdateCard() {
   button.textContent = 'التحقق من التحديثات';
   button.addEventListener('click', () => checkForUpdate(true));
   card.append(title, status, button);
-  const support = content.querySelector('.p-3.rounded-2xl.bg-\\[\\#F3F7F4\\]');
-  if (support) content.insertBefore(card, support);
-  else content.append(card);
+  content.insertBefore(card, content.children[1] || null);
 }
 
 function readReleaseMetadata(body = '') {
