@@ -43,10 +43,9 @@ base64 -w 0 akher-segara-release.jks > akher-segara-release.base64
 
 ## بناء أول إصدار رسمي
 
-بعد إضافة الأسرار، افتح:
-**Actions → Build and publish signed Android release → Run workflow**
+بعد إضافة الأسرار الأربعة، أخبرني أن الإعداد اكتمل. سأضيف ملف `release-trigger.txt` بقيمة `1.0.0` إلى فرع الإصدار، وهذا يشغّل Workflow النشر الموقّع تلقائيًا. ويمكن أيضًا تشغيل Workflow يدويًا من تبويب Actions إذا كان GitHub يعرضه لهذا الفرع.
 
-استخدم اسم إصدار مثل `1.0.0`. سينشئ Workflow إصدار Release موقّعًا، ويرفع:
+في التحديثات التالية تتغير قيمة الملف إلى `1.0.1` ثم `1.0.2` وهكذا. سينشئ Workflow إصدار Release موقّعًا، ويرفع:
 - `akher-segara.apk`
 - `akher-segara.apk.sha256`
 
