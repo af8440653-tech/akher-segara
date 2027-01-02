@@ -103,3 +103,5 @@ jobs:
           retention-days: 7
 
 # Trigger isolated v2 build test.
+
+# Re-run after extracting the Android archive before dependency installation.
