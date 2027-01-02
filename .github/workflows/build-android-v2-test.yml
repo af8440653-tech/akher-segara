@@ -1,0 +1,87 @@
+name: Build Android v2 update test
+
+on:
+  push:
+    branches:
+      - release-v2-audit-2027-01-02
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/build-android-v2-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: latest
+          accept-android-sdk-licenses: true
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Install app dependencies
+        run: |
+          npm install
+          npm install --no-save @capacitor/filesystem@^9.0.0 @capacitor/file-transfer@^9.0.0 @capgo/capacitor-file-opener@^9.0.3 esbuild
+
+      - name: Validate original source
+        run: npm run validate
+
+      - name: Build web assets and updater
+        env:
+          APP_VERSION_NAME: 1.0.0
+          APP_VERSION_CODE: 1
+        run: |
+          npm run build
+          node scripts/build-v2.mjs
+
+      - name: Generate and sync Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+          python -m pip install --quiet pillow
+          python scripts/apply-android-icons.py
+
+      - name: Prepare Android update installer
+        env:
+          APP_VERSION_NAME: 1.0.0
+          APP_VERSION_CODE: 1
+        run: node scripts/prepare-android.mjs
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Verify APK output
+        run: |
+          test -s android/app/build/outputs/apk/debug/app-debug.apk
+          sha256sum android/app/build/outputs/apk/debug/app-debug.apk
+          unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -E 'AndroidManifest.xml|classes.dex'
+
+      - name: Upload debug test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: akher-segara-v2-debug-test
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
