@@ -52,6 +52,13 @@ jobs:
           npm install
           npm install --no-save @capacitor/filesystem@^9.0.0 @capacitor/file-transfer@^3.0.2 @capgo/capacitor-file-opener@^9.0.3 esbuild
 
+      - name: Normalize Chart.js distribution filename
+        working-directory: extracted/akher-segara-android
+        run: |
+          set -euo pipefail
+          sed -i 's#chart\\.umd\\.min\\.js#chart.umd.js#g' scripts/build.mjs index.html
+          npm rebuild esbuild
+
       - name: Validate original source
         working-directory: extracted/akher-segara-android
         run: npm run validate
