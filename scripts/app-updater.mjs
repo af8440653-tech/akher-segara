@@ -129,6 +129,7 @@ async function downloadAndInstallUpdate() {
     }
     if (!/^[a-f0-9]{64}$/i.test(expectedHash)) throw new Error('بصمة التحقق SHA-256 غير موجودة أو غير صالحة.');
     const target = await Filesystem.getUri({ directory: Directory.Cache, path: filename });
+    await Filesystem.deleteFile({ path: filename, directory: Directory.Cache }).catch(() => {});
     setStatus('جاري تنزيل ملف التحديث...', 'info');
     await FileTransfer.downloadFile({ url: apk.browser_download_url, path: target.uri });
     setStatus('تم التنزيل. بنتحقق من سلامة الملف...', 'info');
@@ -148,5 +149,5 @@ async function downloadAndInstallUpdate() {
 window.addEventListener('DOMContentLoaded', () => {
   if (!Capacitor.isNativePlatform()) return;
   addUpdateCard();
-  setTimeout(() => checkForUpdate(false), 1800);
+  setTimeout(() => checkForUpdate(true), 1800);
 });
