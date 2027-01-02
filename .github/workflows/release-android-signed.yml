@@ -141,6 +141,7 @@ jobs:
         with:
           tag_name: v${{ inputs.version_name }}
           name: آخر سيجارة ${{ inputs.version_name }}
+          target_commitish: release-v2-audit-2027-01-02
           body_path: extracted/akher-segara-android/release-assets/release-body.txt
           files: |
             extracted/akher-segara-android/release-assets/akher-segara.apk
