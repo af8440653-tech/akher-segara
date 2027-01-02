@@ -105,3 +105,5 @@ jobs:
 # Trigger isolated v2 build test.
 
 # Re-run after extracting the Android archive before dependency installation.
+
+# Re-run with the valid file-transfer plugin version.
