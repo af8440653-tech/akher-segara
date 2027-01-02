@@ -29,11 +29,13 @@ if (!/versionName\s+['"][^'"]+['"]/.test(gradle)) throw new Error('Could not loc
 gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${versionCode}`);
 gradle = gradle.replace(/versionName\s+['"][^'"]+['"]/, `versionName "${versionName}"`);
 
-if (!gradle.includes('signingConfigs')) {
-  gradle = gradle.replace(/android\s*\{/, `android {\n    signingConfigs {\n        release {\n            storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))\n            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")\n            keyAlias System.getenv("ANDROID_KEY_ALIAS")\n            keyPassword System.getenv("ANDROID_KEY_PASSWORD")\n        }\n    }\n`);
-}
-if (!/buildTypes\s*\{[\s\S]*?release\s*\{[\s\S]*?signingConfig\s+signingConfigs\.release/.test(gradle)) {
-  gradle = gradle.replace(/(buildTypes\s*\{[\s\S]*?release\s*\{)/, '$1\n            signingConfig signingConfigs.release');
+if (process.env.ANDROID_KEYSTORE_PATH) {
+  if (!gradle.includes('signingConfigs')) {
+    gradle = gradle.replace(/android\\s*\\{/, `android {\\n    signingConfigs {\\n        release {\\n            storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))\\n            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")\\n            keyAlias System.getenv("ANDROID_KEY_ALIAS")\\n            keyPassword System.getenv("ANDROID_KEY_PASSWORD")\\n        }\\n    }\\n`);
+  }
+  if (!/buildTypes\\s*\\{[\\s\\S]*?release\\s*\\{[\\s\\S]*?signingConfig\\s+signingConfigs\\.release/.test(gradle)) {
+    gradle = gradle.replace(/(buildTypes\\s*\\{[\\s\\S]*?release\\s*\\{)/, '$1\\n            signingConfig signingConfigs.release');
+  }
 }
 writeFileSync(gradlePath, gradle, 'utf8');
 console.log(`Android manifest and Gradle prepared: ${versionName} (${versionCode}).`);
