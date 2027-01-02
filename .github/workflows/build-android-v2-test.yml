@@ -57,6 +57,7 @@ jobs:
         run: |
           set -euo pipefail
           sed -i 's#chart\\.umd\\.min\\.js#chart.umd.js#g' scripts/build.mjs index.html
+          npm install-scripts approve esbuild
           npm rebuild esbuild
 
       - name: Validate original source
