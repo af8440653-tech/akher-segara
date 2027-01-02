@@ -1,0 +1,57 @@
+name: Audit Android source archive
+
+on:
+  push:
+    branches:
+      - release-v2-audit-2027-01-02
+    paths:
+      - '.github/workflows/audit-android-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract uploaded Android project
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f akher-segara-android-project.zip
+          mkdir -p extracted
+          unzip -q akher-segara-android-project.zip -d extracted
+          test -f extracted/akher-segara-android/index.html
+          echo "SOURCE ROOT:"
+          find extracted/akher-segara-android -maxdepth 3 -type f \
+            ! -path '*/node_modules/*' | sort > source-files.txt
+          cat source-files.txt
+          echo "PACKAGE METADATA:"
+          node -e "const p=require('./extracted/akher-segara-android/package.json'); console.log(JSON.stringify({name:p.name,version:p.version,scripts:p.scripts,dependencies:p.dependencies,devDependencies:p.devDependencies},null,2))" > package-metadata.json
+          cat package-metadata.json
+          echo "ANDROID CONFIG REFERENCES:"
+          grep -RInE 'applicationId|appId|versionCode|versionName|server.url|allowNavigation|cleartext' \
+            extracted/akher-segara-android --exclude-dir=node_modules --exclude='*.lock' || true
+
+      - name: Package source for review
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd extracted
+          zip -qr ../android-source-review.zip akher-segara-android \
+            -x '*/node_modules/*' '*/.git/*' '*/android/.gradle/*' '*/android/build/*'
+
+      - name: Upload source review bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-source-review
+          path: |
+            android-source-review.zip
+            source-files.txt
+            package-metadata.json
+          if-no-files-found: error
+          retention-days: 7
