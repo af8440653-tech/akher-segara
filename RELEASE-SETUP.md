@@ -54,3 +54,11 @@ base64 -w 0 akher-segara-release.jks > akher-segara-release.base64
 ## حدود الاختبار
 
 نجاح بناء Debug لا يثبت وحده أن التحديث سيعمل على كل هاتف. يلزم اختبار تثبيت أول إصدار على جهاز فعلي، ثم نشر إصدار أعلى وتجربة التحديث عليه، والتحقق من بقاء بيانات المستخدم. لا يُعلن الإصدار نهائيًا قبل اجتياز هذين الاختبارين.
+
+## التسجيل لدى Android Developer Console قبل التوزيع العام
+
+توسّع Google نظام التحقق من مطوّري Android عالميًا خلال 2027. للتوزيع الواسع خارج Google Play، راجع Android Developer Console وسجّل هوية المطوّر واسم الحزمة `com.akhersegara.app` ومفتاح التوقيع نفسه. الحساب المحدود مناسب لمشاركة التطبيق مع ما يصل إلى 20 جهازًا، أما التوزيع الواسع فيتطلب مسار التوزيع الكامل والتحقق من الهوية. لا تغيّر اسم الحزمة أو مفتاح التوقيع بعد التسجيل.
+
+المراجع الرسمية:
+- https://developer.android.com/developer-verification
+- https://developer.android.com/developer-verification/guides/faq
